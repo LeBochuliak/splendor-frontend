@@ -5,16 +5,12 @@ import { useGamesStore } from '@/stores/gameStore';
 import { useCardStore } from '@/stores/cardStore';
 import { useActionStore } from '@/stores/actionStore';
 import { useSelectedTokensStore } from '@/stores/selectedTokensStore'
-import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
 import { useComputerTurn } from '@/hooks/useComputerTurn';
 import { useEffect } from 'react';
 
-interface BuyCardBtnProps {
-  action?: Action | null;
-}
 
-const BuyCardBtn = ( { action }: BuyCardBtnProps) => {
+const BuyCardBtn = () => {
     const { game } = useGamesStore();
     const setGame = useGamesStore((state) => state.setGame);
     const { cardId, cardPoints } = useCardStore();

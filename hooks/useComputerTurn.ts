@@ -35,8 +35,6 @@ export const useComputerTurn = ({
     }
 
     const move = getComputerMove(game, computer);
-
-    console.log(move);
     
     return move;
 

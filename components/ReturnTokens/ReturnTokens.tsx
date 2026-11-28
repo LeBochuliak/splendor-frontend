@@ -8,16 +8,10 @@ import { useMutation } from '@tanstack/react-query';
 import axios from 'axios';
 import type { Game } from '@/types/game';
 import { useActionStore } from '@/stores/actionStore';
-import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
 import { useComputerTurn } from '@/hooks/useComputerTurn'
 
-
-interface ReturnTokensProps {
-  action?: Action | null;
-}
-
-const ReturnTokens = ({ action }: ReturnTokensProps) => {
+const ReturnTokens = () => {
     const { game } = useGamesStore();
     const you = game?.players.find(player => player.id === game.currentPlayerId);
     const totalTokensToReturn = (you?.totalTokens ?? 0) - 10;
@@ -30,8 +24,6 @@ const ReturnTokens = ({ action }: ReturnTokensProps) => {
 
 
     const player = game?.players.find((player) => player.id === game.currentPlayerId);
-
-    console.log(isComputer, action?.tokens,"PLAYER. ", player);
 
     const handleClickSelect = (e: React.MouseEvent<HTMLButtonElement>) => {
         const color = e.currentTarget.dataset.color as Token | undefined;
@@ -65,7 +57,7 @@ const ReturnTokens = ({ action }: ReturnTokensProps) => {
             addAction({
                 id: crypto.randomUUID(),
                 playerName: you?.name || 'Player',
-                action: (isComputer) ? `return gems: ${action?.tokens?.join(', ')}` : `return gems: ${selectedTokensPrev.join(', ')}`,
+                action: (isComputer) ? `return gems: ${computerAction?.tokens?.join(', ')}` : `return gems: ${selectedTokensPrev.join(', ')}`,
                 cardPoints: 0
             });
             setSelectedTokens([]);

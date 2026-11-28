@@ -5,17 +5,12 @@ import { useGamesStore } from '@/stores/gameStore';
 import { useCardStore } from '@/stores/cardStore'
 import { useActionStore } from '@/stores/actionStore';
 import { useSelectedTokensStore } from '@/stores/selectedTokensStore';
-import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
 import { useComputerTurn } from '@/hooks/useComputerTurn';
 import { useEffect } from 'react';
 
 
-interface ReserveBtnProps {
-  action?: Action | null;
-}
-
-const ReserveBtn = ({ action }: ReserveBtnProps) => {
+const ReserveBtn = () => {
     const { game } = useGamesStore();
     const setGame = useGamesStore((state) => state.setGame);
     const { cardId, levelSelected } = useCardStore();

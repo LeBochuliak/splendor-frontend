@@ -10,15 +10,11 @@ import axios from 'axios'
 import type { Game } from '@/types/game';
 import { useActionStore } from '@/stores/actionStore';
 import { useCardStore } from '@/stores/cardStore';
-import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
 import { useComputerTurn } from '@/hooks/useComputerTurn'
 
-interface TokenBankProps {
-  action?: Action | null;
-}
 
-const TokenBank = ({ action }: TokenBankProps) => {
+const TokenBank = () => {
   const { game } = useGamesStore();
   const updateSelectedTokens = useSelectedTokensStore(state => state.updateSelectedTokens);
   const updateIsActive = useSelectedTokensStore(state => state.updateIsActive);
