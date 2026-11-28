@@ -3,7 +3,6 @@
 import styles from './ButtonBox.module.css';
 import BuyCardBtn from '../BuyCardBtn/BuyCardBtn';
 import ReserveBtn from '../ReserveCardBtn/ReserveCardBtn';
-import type { Action } from '@/types/action';
 
 
 const ButtonBox = () => {
