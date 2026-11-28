@@ -18,7 +18,9 @@ import { useGamesStore } from '@/stores/gameStore';
 import { useComputerStore } from '@/stores/computerStore';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAvailableActions } from '@/utils/computerTurn'
+import { getAvailableActions } from '@/utils/computerTurn';
+import type { Action } from '@/types/action';
+import { useComputerTurn } from '@/hooks/useComputerTurn'
 
 
 export default function GameTable() {
@@ -28,7 +30,18 @@ export default function GameTable() {
   const game = useGamesStore((state) => state.game);
   const [hydrated, setHydrated] = useState(false);
   const router = useRouter();
+  const [action, setAction] = useState<Action>({})
 
+
+  const player = game?.players.find((player) => player.id === game.currentPlayerId);
+  
+   useEffect(() => {
+    
+    console.log("Round: ", game?.finalRound);
+
+    console.log("Winner: ", game?.winner);
+  }, [game]);
+  
   useEffect(() => {
     const hydrate = async () => {
       await useGamesStore.persist.rehydrate();
@@ -45,24 +58,18 @@ export default function GameTable() {
   }, [hydrated, game, router]);
 
   useEffect(() => {
-    if (isComputer) {
+    if (isComputer && game && player) {
       const computer = game?.players.find((player) => player.name === 'Computer');
       if (computer) {
         setComputerPlayerId(computer.id);
       }
     }
-  }, [isComputer, game?.players, setComputerPlayerId, computerPlayerId]);
+  }, [isComputer, game, setComputerPlayerId, computerPlayerId]);
 
   if (!hydrated || game?.players.length !== 2) {
     return null;
   }
-  
-  const player = game?.players.find((player) => player.id === game.currentPlayerId);
 
-  const action =
-    game.currentPlayerId === computerPlayerId && player
-      ? getAvailableActions(game, player)
-      : null;
 
   return (
     <main>

@@ -10,6 +10,7 @@ import type { Game } from '@/types/game';
 import { useActionStore } from '@/stores/actionStore';
 import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
+import { useComputerTurn } from '@/hooks/useComputerTurn'
 
 
 interface ReturnTokensProps {
@@ -25,7 +26,7 @@ const ReturnTokens = ({ action }: ReturnTokensProps) => {
     const setGame = useGamesStore((state) => state.setGame);
     const addAction = useActionStore(state => state.addAction);
     const computerPlayerId = useComputerStore((state) => state.computerPlayerId);
-    const { isComputer } = useComputerStore();
+    const isComputer = useComputerStore((state) => state.isComputer);
 
 
     const player = game?.players.find((player) => player.id === game.currentPlayerId);
@@ -81,17 +82,19 @@ const ReturnTokens = ({ action }: ReturnTokensProps) => {
 
     })
 
-    useEffect(() => {
-          if (
-            game?.currentPlayerId === computerPlayerId &&
-            player &&
-            action?.action === 'Return tokens' && 
-            action?.tokens &&
-            !mutation.isPending
-          ) {
-            mutation.mutate(action.tokens || []);
-          }
-    }, [game?.currentPlayerId, computerPlayerId, player, action, mutation.isPending]);
+    const computerAction = useComputerTurn({ game, isComputer, computerPlayerId});
+
+  useEffect(() => {
+    if (
+      game?.currentPlayerId === computerPlayerId &&
+      player &&
+      computerAction?.action === 'Return tokens' && 
+      computerAction.tokens &&
+      !mutation.isPending
+    ) {
+          mutation.mutate(computerAction.tokens || []);
+    }
+  }, [game?.currentPlayerId, computerPlayerId, player, computerAction, mutation]);
     
 
     const handleConfirm = () => {

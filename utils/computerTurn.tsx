@@ -92,9 +92,9 @@ const getLevelBonus = (level: Level, totalResources: number) => {
 };
 
 const getBuyingScore = (totalNeeded: number) => {
-    if (totalNeeded === 0) return 30;
-    if (totalNeeded === 1) return 25;
-    if (totalNeeded === 2) return 20;
+    if (totalNeeded === 0) return 50;
+    if (totalNeeded === 1) return 40;
+    if (totalNeeded === 2) return 30;
     if (totalNeeded === 3) return 15;
     if (totalNeeded === 4) return 10;
     if (totalNeeded === 5) return 6;
@@ -120,7 +120,7 @@ const getCardCost = (game: Game, card: Card, computer: Player, level: Level) => 
         } 
 
         if (computer.resources[card.resource as TokenColor] === 0) {
-            points += 8;
+            points += 10;
         }
 
         const cardForRating = needForBuying(card, computer);

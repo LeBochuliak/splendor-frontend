@@ -7,6 +7,7 @@ import { useActionStore } from '@/stores/actionStore';
 import { useSelectedTokensStore } from '@/stores/selectedTokensStore'
 import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
+import { useComputerTurn } from '@/hooks/useComputerTurn';
 import { useEffect } from 'react';
 
 interface BuyCardBtnProps {
@@ -24,6 +25,7 @@ const BuyCardBtn = ( { action }: BuyCardBtnProps) => {
     const isTierSelected = useCardStore((state) => state.isTierSelected);
     const { isActive } = useSelectedTokensStore();
     const computerPlayerId = useComputerStore((state) => state.computerPlayerId);
+    const isComputer = useComputerStore((state) => state.isComputer);
 
     const isTokenSelected = Object.entries(isActive).some(([color, value]) => value === true);
     const player = game?.players.find((player) => player.id === game.currentPlayerId);
@@ -58,7 +60,7 @@ const BuyCardBtn = ( { action }: BuyCardBtnProps) => {
                 id: crypto.randomUUID(),
                 playerName: player?.name || 'Player',
                 action: 'took noble',
-                cardPoints: player?.nobles.at(-1)?.points ?? 0
+                cardPoints: player?.nobles[player?.nobles.length - 1].points ?? 0
                 });
             }
             setIsCardSelected(false);
@@ -74,17 +76,18 @@ const BuyCardBtn = ( { action }: BuyCardBtnProps) => {
         }
     })
 
+    const computerAction = useComputerTurn({ game, isComputer, computerPlayerId});
+    
     useEffect(() => {
-          if (
-            game?.currentPlayerId === computerPlayerId &&
-            player &&
-            action?.action === 'Buy card' && 
-            !mutation.isPending
-          ) {
-            mutation.mutate(action.cardId || 0);
-            }
-    }
-    , [game?.currentPlayerId, computerPlayerId, player, action, mutation.isPending]);
+        if (
+          game?.currentPlayerId === computerPlayerId &&
+          player &&
+          computerAction?.action === 'Buy card' && 
+          !mutation.isPending
+        ) {
+            mutation.mutate(computerAction.cardId || 0);
+        }
+    }, [game?.currentPlayerId, computerPlayerId, player, computerAction, mutation]);
 
     const handleClick = () => {
         mutation.mutate(cardId);

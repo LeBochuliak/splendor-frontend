@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface ComputerStore {
     computerPlayerId: string | null;
@@ -7,10 +8,25 @@ interface ComputerStore {
     setComputerPlayerId: (computerPlayerId: string | null) => void;
     setIsComputer: (isComputer: boolean) => void;
 }
-export const useComputerStore = create<ComputerStore>()((set) => ({
-    computerPlayerId: null,
-    isComputer: false,
+export const useComputerStore = create<ComputerStore>()(
+  persist(
+    (set) => ({
+      computerPlayerId: null,
+      isComputer: false,
 
-    setComputerPlayerId: (computerPlayerId) => set({ computerPlayerId }),
-    setIsComputer: (isComputer) => set({ isComputer }),
-}));
+      setComputerPlayerId: (computerPlayerId) =>
+        set({ computerPlayerId }),
+
+      setIsComputer: (isComputer) =>
+        set({ isComputer }),
+    }),
+    {
+      name: 'splendor-computer',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        computerPlayerId: state.computerPlayerId,
+        isComputer: state.isComputer,
+      }),
+    }
+  )
+);

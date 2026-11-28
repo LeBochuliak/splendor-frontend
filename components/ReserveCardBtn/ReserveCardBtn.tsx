@@ -7,7 +7,8 @@ import { useActionStore } from '@/stores/actionStore';
 import { useSelectedTokensStore } from '@/stores/selectedTokensStore';
 import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
-import { useEffect } from 'react'
+import { useComputerTurn } from '@/hooks/useComputerTurn';
+import { useEffect } from 'react';
 
 
 interface ReserveBtnProps {
@@ -27,6 +28,7 @@ const ReserveBtn = ({ action }: ReserveBtnProps) => {
     const addAction = useActionStore(state => state.addAction);
     const { isActive } = useSelectedTokensStore();
     const computerPlayerId = useComputerStore((state) => state.computerPlayerId);
+    const isComputer = useComputerStore((state) => state.isComputer);
 
 
     const isTokenSelected = Object.entries(isActive).some(([color, value]) => value === true);
@@ -67,23 +69,21 @@ const ReserveBtn = ({ action }: ReserveBtnProps) => {
         }
     })
 
+    const computerAction = useComputerTurn({ game, isComputer, computerPlayerId});
+
     useEffect(() => {
-          if (
+        if (
             game?.currentPlayerId === computerPlayerId &&
             player &&
-            action?.action === 'Reserve card' && 
+            computerAction?.action === 'Reserve card' && 
             !mutation.isPending
-          ) {
-            console.log('Mutation started - reserve card', 'cardId:', action.cardId,
-                'level:', action.level);
-
+        ) {
             mutation.mutate({
-                cardId: action.cardId,
-                level: action.level
+                cardId: computerAction.cardId,
+                level: computerAction.level
             });
         }
-    }
-    , [game?.currentPlayerId, computerPlayerId, player, action, mutation.isPending]);
+    }, [game?.currentPlayerId, computerPlayerId, player, computerAction, mutation]);
 
     const handleClick = () => {
         

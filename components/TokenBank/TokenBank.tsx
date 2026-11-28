@@ -12,6 +12,7 @@ import { useActionStore } from '@/stores/actionStore';
 import { useCardStore } from '@/stores/cardStore';
 import type { Action } from '@/types/action';
 import { useComputerStore } from '@/stores/computerStore';
+import { useComputerTurn } from '@/hooks/useComputerTurn'
 
 interface TokenBankProps {
   action?: Action | null;
@@ -25,7 +26,7 @@ const TokenBank = ({ action }: TokenBankProps) => {
   const updateNewUpdateGame = useSelectedTokensStore(
   (state) => state.updateNewUpdateGame
   );
-  const { selectedTokens, isActive, newUpdateGame, selectedTokensPrev } = useSelectedTokensStore();
+  const { selectedTokens, isActive, newUpdateGame } = useSelectedTokensStore();
   const resetSelectedTokens = useSelectedTokensStore((state) => state.resetSelectedTokens);
   const setGame = useGamesStore((state) => state.setGame);
   const addAction = useActionStore(state => state.addAction);
@@ -33,11 +34,13 @@ const TokenBank = ({ action }: TokenBankProps) => {
   const isCardSelected = useCardStore((state) => state.isCardSelected);
   const isTierSelected = useCardStore((state) => state.isTierSelected);
   const computerPlayerId = useComputerStore((state) => state.computerPlayerId);
-  const isComputer = useComputerStore()
+  const isComputer = useComputerStore((state) => state.isComputer);
 
   useEffect(() => {
     resetSelectedTokens();
   }, [resetSelectedTokens]);
+
+  const computerAction = useComputerTurn({ game, isComputer, computerPlayerId});
 
   const player = game?.players.find((player) => player.id === game.currentPlayerId);
 
@@ -146,13 +149,10 @@ const TokenBank = ({ action }: TokenBankProps) => {
   const selectedColorsArray = selectedColors.flatMap(([color, value]) =>
         value > 1 ? [color, color] : [color]);
 
-  const selectedColorPrev = (isComputer && action?.tokens) ?
-        action?.tokens
+  const selectedColorPrev = (game?.currentPlayerId === computerPlayerId && computerAction?.tokens) ?
+        computerAction?.tokens
         :
-        Object.entries(selectedTokensPrev)
-                                 .filter(([color, value]) => value > 0)
-                                 .flatMap(([color, value]) =>
-                                    value > 1 ? [color, color] : [color])
+        selectedColorsArray
   
   const textDescription = selectedColorsDoubled[0]
         ? 'Confirm your selection'
@@ -209,17 +209,19 @@ const TokenBank = ({ action }: TokenBankProps) => {
 
     })
 
-    useEffect(() => {
-      if (
-        game?.currentPlayerId === computerPlayerId &&
-        player &&
-        action?.action === 'Take tokens' && 
-        action.tokens &&
-        !mutation.isPending
-      ) 
-        mutation.mutate(action.tokens || []);
-      
-    }, [game?.currentPlayerId, computerPlayerId, player, action, mutation.isPending]);
+
+
+  useEffect(() => {
+    if (
+      game?.currentPlayerId === computerPlayerId &&
+      player &&
+      computerAction?.action === 'Take tokens' && 
+      computerAction.tokens &&
+      !mutation.isPending
+    ) {
+          mutation.mutate(computerAction.tokens || []);
+    }
+  }, [game?.currentPlayerId, computerPlayerId, player, computerAction, mutation]);
 
     const handleConfirm = () => {
       const hasFewTokens = totalAvailableGems < 3;
